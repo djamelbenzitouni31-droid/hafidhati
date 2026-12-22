@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description" content="حافظتي — تطبيق ويب عربي قابل للتثبيت على أندرويد لحفظ النصوص والمقتطفات مباشرة والعمل دون إنترنت." />
+  <meta name="theme-color" content="#0f766e" id="themeColorMeta" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="حافظتي" />
+
+  <title>حافظتي — حفظ النصوص والمقتطفات</title>
+
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+
+    <!-- Header -->
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect>
+            <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path>
+            <path d="m9 14 2 2 4-4"></path>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>حافظتي</h1>
+          <p class="subtitle">
+            <span>حفظ فوري للنصوص • يعمل دون إنترنت</span>
+            <span id="offlineBadge" class="offline-pill hidden">وضع عدم الاتصال</span>
+          </p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button id="btnTheme" type="button" class="icon-btn" title="تبديل المظهر" aria-label="تبديل المظهر">
+          <svg id="themeIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+          </svg>
+        </button>
+        <button id="btnOpenGuide" type="button" class="icon-btn" title="التثبيت والاستخدام على أندرويد" aria-label="التثبيت والاستخدام على أندرويد">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect>
+            <line x1="12" y1="18" x2="12.01" y2="18"></line>
+          </svg>
+        </button>
+        <button id="btnOpenBackup" type="button" class="icon-btn" title="النسخ الاحتياطي والبيانات" aria-label="النسخ الاحتياطي والبيانات">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Install Banner (appears automatically on Android Chrome when installable) -->
+    <div id="installBanner" class="install-banner hidden" role="region" aria-label="تثبيت التطبيق">
+      <div class="install-banner-copy">
+        <strong>ثبّت «حافظتي» على شاشة هاتفك</strong>
+        <span>ليعمل كتطبيق كامل، دون إنترنت، ويظهر في قائمة «مشاركة» بأندرويد.</span>
+      </div>
+      <div class="install-banner-actions">
+        <button id="btnInstallApp" type="button" class="btn btn-primary btn-sm">تثبيت</button>
+        <button id="btnDismissInstall" type="button" class="icon-btn icon-btn-sm" aria-label="إخفاء">✕</button>
+      </div>
+    </div>
+
+    <!-- Quick Capture Composer -->
+    <section class="card composer" aria-label="إضافة نص جديد">
+      <div class="composer-top">
+        <button id="btnPasteSave" type="button" class="btn btn-primary btn-hero">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path>
+            <rect x="8" y="2" width="8" height="4" rx="1"></rect>
+            <path d="M12 11v6"></path>
+            <path d="M9 14h6"></path>
+          </svg>
+          <span>لصق وحفظ مباشر من الحافظة</span>
+        </button>
+
+        <button id="btnToggleTitle" type="button" class="btn btn-secondary" aria-expanded="false" aria-controls="titleWrap">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 7V4h16v3"></path>
+            <path d="M9 20h6"></path>
+            <path d="M12 4v16"></path>
+          </svg>
+          <span>عنوان</span>
+        </button>
+      </div>
+
+      <div id="titleWrap" class="hidden">
+        <input id="noteTitle" type="text" dir="auto" maxlength="100" class="field" placeholder="عنوان قصير يسهل البحث عنه (اختياري)..." />
+      </div>
+
+      <textarea id="noteInput" rows="3" dir="auto" class="field textarea" placeholder="الصق النص هنا أو اكتبه ليُحفظ مباشرة..."></textarea>
+
+      <div id="pasteHint" class="inline-hint hidden" role="status">
+        <span id="pasteHintText"></span>
+        <button id="btnDismissHint" type="button" class="hint-close" aria-label="إغلاق التنبيه">✕</button>
+      </div>
+
+      <div class="composer-footer">
+        <div class="composer-options">
+          <label class="inline-field">
+            <span>التصنيف</span>
+            <select id="noteCategory" class="select-sm">
+              <option value="auto">تلقائي</option>
+              <option value="note">ملاحظة</option>
+              <option value="link">رابط</option>
+              <option value="phone">رقم</option>
+              <option value="code">كود</option>
+              <option value="important">مهم</option>
+            </select>
+          </label>
+
+          <label class="switch-label">
+            <input id="toggleAutoPaste" type="checkbox" class="sr-only" checked />
+            <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
+            <span>حفظ تلقائي عند اللصق</span>
+          </label>
+        </div>
+
+        <div class="composer-submit">
+          <button id="btnClearInput" type="button" class="btn btn-ghost btn-sm hidden">مسح</button>
+          <button id="btnSaveManual" type="button" class="btn btn-secondary btn-sm">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+              <polyline points="17 21 17 13 7 13 7 21"></polyline>
+              <polyline points="7 3 7 8 15 8"></polyline>
+            </svg>
+            <span>حفظ النص</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Search & Filters -->
+    <section class="toolbar" aria-label="البحث والتصفية">
+      <div class="search-row">
+        <div class="search-wrap">
+          <span class="search-icon" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+          </span>
+          <input id="searchInput" type="search" dir="auto" class="field search-field" placeholder="ابحث داخل نصوصك المحفوظة..." />
+          <button id="btnClearSearch" type="button" class="search-clear hidden" aria-label="مسح البحث">✕</button>
+        </div>
+
+        <select id="sortSelect" aria-label="ترتيب النصوص" class="select-sort">
+          <option value="newest">الأحدث</option>
+          <option value="oldest">الأقدم</option>
+          <option value="longest">الأطول</option>
+        </select>
+      </div>
+
+      <div id="filterStrip" class="filter-strip" role="tablist" aria-label="تصنيف المقتطفات"></div>
+    </section>
+
+    <!-- Stats Row -->
+    <div class="stats-bar">
+      <span id="statsText">0 مقتطف محفوظ</span>
+      <span id="storageBadge" class="storage-warning hidden">التخزين المحلي غير متاح</span>
+    </div>
+
+    <!-- Saved Items -->
+    <main id="itemsList" class="items-list" aria-live="polite"></main>
+
+    <!-- Empty State -->
+    <div id="emptyState" class="empty-state hidden">
+      <div class="empty-icon" aria-hidden="true">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path>
+          <rect x="8" y="2" width="8" height="4" rx="1"></rect>
+        </svg>
+      </div>
+      <p id="emptyTitle" class="empty-title">لا توجد نصوص محفوظة بعد</p>
+      <p id="emptySubtitle" class="empty-subtitle">اضغط على «لصق وحفظ مباشر» أو شارك أي نص من تطبيقات أندرويد مباشرة إلى حافظتي.</p>
+      <button id="btnResetFilters" type="button" class="btn btn-secondary btn-sm hidden">إظهار جميع النصوص</button>
+    </div>
+
+  </div>
+
+  <!-- Edit Modal -->
+  <div id="editModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="editModalTitle">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2 id="editModalTitle">تعديل النص المحفوظ</h2>
+        <button id="btnCloseEdit" type="button" class="icon-btn icon-btn-sm" aria-label="إغلاق">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label for="editTitle">العنوان (اختياري)</label>
+          <input id="editTitle" type="text" dir="auto" maxlength="100" class="field" />
+        </div>
+        <div class="form-group">
+          <label for="editText">النص</label>
+          <textarea id="editText" rows="6" dir="auto" class="field textarea"></textarea>
+        </div>
+        <div class="modal-row">
+          <label class="inline-field">
+            <span>التصنيف</span>
+            <select id="editCategory" class="select-sm">
+              <option value="note">ملاحظة</option>
+              <option value="link">رابط</option>
+              <option value="phone">رقم</option>
+              <option value="code">كود</option>
+              <option value="important">مهم</option>
+            </select>
+          </label>
+          <label class="check-label">
+            <input id="editPinned" type="checkbox" />
+            <span>تثبيت في الأعلى</span>
+          </label>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="btnCancelEdit" type="button" class="btn btn-secondary btn-sm">إلغاء</button>
+        <button id="btnSaveEdit" type="button" class="btn btn-primary btn-sm">حفظ التعديل</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Backup Modal -->
+  <div id="backupModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="backupModalTitle">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2 id="backupModalTitle">النسخ الاحتياطي والبيانات</h2>
+        <button id="btnCloseBackup" type="button" class="icon-btn icon-btn-sm" aria-label="إغلاق">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="stats-grid">
+          <div class="stat-box">
+            <div id="bkCount" class="stat-num">0</div>
+            <div class="stat-lbl">مقتطف</div>
+          </div>
+          <div class="stat-box">
+            <div id="bkPinned" class="stat-num">0</div>
+            <div class="stat-lbl">مثبّت</div>
+          </div>
+          <div class="stat-box">
+            <div id="bkSize" class="stat-num">0</div>
+            <div class="stat-lbl">كيلوبايت</div>
+          </div>
+        </div>
+
+        <p class="help-copy">
+          تُحفظ نصوصك محليًا على هاتفك فقط ولا تُرسل لأي خادم. احتفظ بنسخة احتياطية قبل مسح بيانات المتصفح أو تغيير الهاتف.
+        </p>
+
+        <div class="btn-grid-2">
+          <button id="btnExportJson" type="button" class="btn btn-primary btn-sm">تصدير نسخة (JSON)</button>
+          <button id="btnExportTxt" type="button" class="btn btn-secondary btn-sm">تصدير ملف نصي (TXT)</button>
+        </div>
+
+        <label for="importFile" class="file-drop">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="17 8 12 3 7 8"></polyline>
+            <line x1="12" y1="3" x2="12" y2="15"></line>
+          </svg>
+          <span>استيراد نسخة احتياطية (JSON)</span>
+          <input id="importFile" type="file" accept=".json,application/json" class="sr-only" />
+        </label>
+
+        <div class="danger-zone">
+          <div id="clearStep1" class="danger-row">
+            <span class="help-copy">حذف جميع النصوص المحفوظة</span>
+            <button id="btnClearAllAsk" type="button" class="btn btn-danger-outline btn-sm">مسح الكل</button>
+          </div>
+          <div id="clearStep2" class="danger-confirm hidden">
+            <span>هل أنت متأكد من الحذف النهائي؟</span>
+            <div class="danger-actions">
+              <button id="btnClearCancel" type="button" class="btn btn-secondary btn-sm">تراجع</button>
+              <button id="btnClearConfirm" type="button" class="btn btn-danger btn-sm">تأكيد</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Android Guide Modal -->
+  <div id="guideModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="guideModalTitle">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2 id="guideModalTitle">التثبيت والاستخدام على أندرويد</h2>
+        <button id="btnCloseGuide" type="button" class="icon-btn icon-btn-sm" aria-label="إغلاق">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="guide-item">
+          <h3>١. الحفظ المباشر من أي تطبيق (ميزة المشاركة)</h3>
+          <p>بعد تثبيت التطبيق على شاشة هاتفك، يمكنك تحديد أي نص أو رابط في أي تطبيق (واتساب، تيليجرام، المتصفح) والضغط على <strong>مشاركة ← حافظتي</strong> ليُحفظ فورًا داخل التطبيق!</p>
+        </div>
+        <div class="guide-item">
+          <h3>٢. اللصق بلمسة واحدة</h3>
+          <p>افتح التطبيق واضغط زر <strong>لصق وحفظ مباشر من الحافظة</strong>، أو الصق النص داخل المربع وسيُحفظ تلقائيًا.</p>
+        </div>
+        <div class="guide-item">
+          <h3>٣. خطوات التثبيت على أندرويد</h3>
+          <p>افتح رابط التطبيق في متصفح Chrome عبر HTTPS، ثم اضغط قائمة <strong>⋮</strong> واختر <strong>تثبيت التطبيق</strong> أو <strong>الإضافة إلى الشاشة الرئيسية</strong>.</p>
+          <button id="btnInstallFromGuide" type="button" class="btn btn-primary btn-sm hidden">تثبيت التطبيق الآن</button>
+        </div>
+        <div class="guide-item">
+          <h3>٤. العمل دون إنترنت والخصوصية</h3>
+          <p>يعمل التطبيق بالكامل دون اتصال بعد أول فتح، وتبقى بياناتك محفوظة في ذاكرة جهازك فقط (<code dir="ltr">localStorage</code>).</p>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="btnOkGuide" type="button" class="btn btn-primary btn-sm">فهمت</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite">
+    <span id="toastDot" class="toast-dot" aria-hidden="true"></span>
+    <span id="toastMsg"></span>
+    <button id="toastAction" type="button" class="toast-action hidden"></button>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
